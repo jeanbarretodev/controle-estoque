@@ -1,28 +1,29 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Scanner;
 
 public class StockService {
 
-   private final Scanner scanner = new Scanner(System.in);
-
+   private final InputReader input;
    private final List<Product> produtos = new ArrayList<>();
-   private double caixa;
+   private BigDecimal caixa;
 
-   public StockService(double caixa) {
+   public StockService(BigDecimal caixa, InputReader input) {
       this.caixa = caixa;
+      this.input = input;
    }
 
-   public double getPatrimonio() {
-      return (caixa + calcularValor());
+   public BigDecimal getPatrimonio() {
+      return (caixa.add(calcularValor()));
    }
 
-   public double getCaixa() {
+   public BigDecimal getCaixa() {
       return caixa;
    }
 
-   public void cadastrar(String name, int quantity, double price){
+   public void cadastrar(String name, int quantity, BigDecimal price){
       produtos.add(new Product(name, quantity, price));
       produtos.sort(Comparator.comparing(Product::getName));
    }
@@ -34,7 +35,7 @@ public class StockService {
          if (produto.getName().equalsIgnoreCase(nomeBuscado)){
             System.out.println("Nome do produto: " + produto.getName());
             System.out.println("Quantidade: " + produto.getQuantity());
-            System.out.println("Preço unitário: " + produto.getPrice());
+            System.out.printf("Preço unitário: %.2f.\n", produto.getPrice());
             achou = true;
          }
       }
@@ -70,7 +71,7 @@ public class StockService {
       for (Product produto : produtos){
          System.out.println("Nome do produto: " + produto.getName());
          System.out.println("Quantidade: " + produto.getQuantity());
-         System.out.println("Preço unitário: " + produto.getPrice());
+         System.out.printf("Preço unitário: %.2f\n", produto.getPrice());
          System.out.println("--------------------------");
       }
    }
@@ -83,27 +84,27 @@ public class StockService {
             System.out.println("1. quantidade");
             System.out.println("2. preço");
             System.out.println("3. ambos");
-            int option = scanner.nextInt();
+            int option = input.lerInteiro();
 
             switch (option){
                case 1 -> {
                   System.out.println("Digite a nova quantidade: ");
-                  int novo = scanner.nextInt();
+                  int novo = input.lerInteiro();
                   produto.setQuantity(novo);
                }
 
                case 2 -> {
                   System.out.println("Digite o novo preço: ");
-                  double novo = scanner.nextDouble();
+                  BigDecimal novo = input.lerValor();
                   produto.setPrice(novo);
                }
 
                case 3 -> {
                   System.out.println("Digite a nova quantidade: ");
-                  int novo = scanner.nextInt();
+                  int novo = input.lerInteiro();
                   produto.setQuantity(novo);
                   System.out.println("Digite o novo preço: ");
-                  double novo1 = scanner.nextDouble();
+                  BigDecimal novo1 = input.lerValor();
                   produto.setPrice(novo1);
                }
             }
@@ -118,10 +119,10 @@ public class StockService {
       }
    }
 
-   public double calcularValor (){
-      double valor = 0;
+   public BigDecimal calcularValor (){
+      BigDecimal valor = BigDecimal.ZERO;
       for (Product produto : produtos){
-         valor += (produto.getPrice() * produto.getQuantity());
+         valor = valor.add(produto.getPrice().multiply(BigDecimal.valueOf(produto.getQuantity())));
       }
       return valor;
    }
@@ -148,37 +149,47 @@ public class StockService {
       for (Product produto : produtos) {
          if (produto.getName().equalsIgnoreCase(nomeBuscado)) {
             achou = true;
+            BigDecimal precoCompra = produto.getPrice();
 
             System.out.printf("Produto encontrado: %s (%d unidades)\n", produto.getName(), produto.getQuantity());
-            System.out.println("Preço de custo atual: R$" + produto.getPrice());
+            System.out.println("Preço de custo atual: R$%.2f%n" + produto.getPrice());
             int option;
             do {
                System.out.println("Deseja atualizar o preço de custo? 1- Sim / 2- Não");
-               option = scanner.nextInt();
+               option = input.lerInteiro();
                if (option != 1 && option != 2) {
                   System.out.println("Opção inválida. Digite 1 para atualizar ou 2 para ir adiante.");
                }
             } while (option != 1 && option != 2);
             if (option == 1){
-               System.out.println("Digite o novo preço de custo: ");
-               produto.setPrice(scanner.nextDouble());
+               do {
+                  System.out.println("Digite o novo preço de custo: ");
+                  precoCompra = input.lerValor();
+                  if (precoCompra.compareTo(BigDecimal.ZERO) <= 0){
+                     System.out.println("Digite um preço válido");
+                  }
+               } while (precoCompra.compareTo(BigDecimal.ZERO) <= 0);
+
+
             }
 
             int quantity;
             do {
                System.out.println("Digite a quantidade que deseja comprar: ");
-               quantity = scanner.nextInt();
+               quantity = input.lerInteiro();
                if (quantity <= 0){
                   System.out.println("Digite uma quantia válida.");
                }
             } while (quantity <= 0);
 
 
-            double total = quantity * produto.getPrice();
+            BigDecimal total = precoCompra.multiply(BigDecimal.valueOf(quantity));
+            total = total.setScale(2, RoundingMode.HALF_UP);
+
             int confirmacao;
             do {
                System.out.printf("Total da compra: R$%.2f. Confirmar? (1-Sim / 2-Não)%n", total);
-               confirmacao = scanner.nextInt();
+               confirmacao = input.lerInteiro();
 
                if (confirmacao != 1 && confirmacao != 2) {
                   System.out.println("Opção inválida. Digite 1 para confirmar ou 2 para cancelar.");
@@ -186,9 +197,10 @@ public class StockService {
             } while (confirmacao != 1 && confirmacao != 2);
 
             if (confirmacao == 1) {
-               if (total <= caixa) {
+               if (total.compareTo(caixa) <= 0) {
+                  produto.setPrice(precoCompra);
                   produto.setQuantity(produto.getQuantity() + quantity);
-                  caixa -= (total);
+                  caixa = caixa.subtract(total);
                   System.out.println("Compra realizada com sucesso!");
                   System.out.printf("Saldo atual: R$%.2f%n", caixa);
                   break;
@@ -208,26 +220,27 @@ public class StockService {
          int quantity;
          do {
             System.out.println("Digite a quantidade que deseja comprar: ");
-            quantity = scanner.nextInt();
+            quantity = input.lerInteiro();
             if (quantity <= 0){
                System.out.println("Digite uma quantia válida.");
             }
          } while (quantity <= 0);
 
-         double price;
+         BigDecimal price;
          do {
             System.out.println("Digite o preço unitário do produto: ");
-            price = scanner.nextDouble();
-            if (price <= 0){
+            price = input.lerValor();
+            if (price.compareTo(BigDecimal.ZERO)<= 0){
                System.out.println("Digite um preço válido.");
             }
-         } while (price <= 0);
+         } while (price.compareTo(BigDecimal.ZERO)<= 0);
 
-         double total = quantity * price;
+         BigDecimal total = price.multiply(BigDecimal.valueOf(quantity));
+         total = total.setScale(2, RoundingMode.HALF_UP);
          int confirmacao;
          do {
             System.out.printf("Total da compra: R$%.2f. Confirmar? (1-Sim / 2-Não)%n", total);
-            confirmacao = scanner.nextInt();
+            confirmacao = input.lerInteiro();
 
             if (confirmacao != 1 && confirmacao != 2) {
                System.out.println("Opção inválida. Digite 1 para confirmar ou 2 para cancelar.");
@@ -235,9 +248,9 @@ public class StockService {
          } while (confirmacao != 1 && confirmacao != 2);
 
          if (confirmacao == 1) {
-            if (total <= caixa) {
+            if (total.compareTo(caixa)<= 0) {
               cadastrar(nomeBuscado, quantity, price);
-              caixa -= (total);
+              caixa = caixa.subtract(total);
               System.out.println("Compra realizada com sucesso!");
               System.out.printf("Saldo atual: R$%.2f.\n", caixa);
             } else {
@@ -254,31 +267,32 @@ public class StockService {
       for (Product produto : produtos){
          if (produto.getName().equalsIgnoreCase(nomeBuscado)){
             achou = true;
-            System.out.printf("Produto encontrado: %s (%d pçs)", produto.getName(), produto.getQuantity());
+            System.out.printf("Produto encontrado: %s (%d pçs)\n", produto.getName(), produto.getQuantity());
             int quantity;
             do {
                System.out.println("Digite a quantidade que deseja vender: ");
-               quantity = scanner.nextInt();
+               quantity = input.lerInteiro();
                if (quantity <= 0){
-                  System.out.println("Digite uma quantia válida.");
+                  System.out.println("Digite um preço válido.");
                } else if (quantity > produto.getQuantity()) {
                   System.out.println("Sem estoque suficiente.");
                }
             } while (quantity <= 0 || quantity > produto.getQuantity());
-            double price;
+            BigDecimal price;
             do {
                System.out.println("Digite o preço de venda: ");
-               price = scanner.nextDouble();
-               if (price <= 0){
+               price = input.lerValor();
+               if (price.compareTo(BigDecimal.ZERO) <= 0){
                   System.out.println("Digite uma quantia válida.");
                }
-            } while (price <= 0);
+            } while (price.compareTo(BigDecimal.ZERO) <= 0);
 
-            double total = price * quantity;
+            BigDecimal total = price.multiply(BigDecimal.valueOf(quantity));
+            total = total.setScale(2, RoundingMode.HALF_UP);
             int confirmacao;
             do {
                System.out.printf("Vender %d unidades por R$%.2f. Confirmar? (1 - Sim / 2- Não)\n", quantity, total);
-               confirmacao = scanner.nextInt();
+               confirmacao = input.lerInteiro();
                if (confirmacao != 1 && confirmacao != 2){
                   System.out.println("Opção inválida. Digite 1 para confirmar ou 2 para cancelar.");
                }
@@ -286,7 +300,7 @@ public class StockService {
 
             if (confirmacao == 1){
                produto.setQuantity(produto.getQuantity() - quantity);
-               caixa += total;
+               caixa = caixa.add(total);
                System.out.println("Venda concluída com sucesso!");
                System.out.printf("Saldo atual: R$%.2f.\n", caixa);
                break;

@@ -1,12 +1,14 @@
+import java.math.BigDecimal;
+
 public class Product {
 
     private String name;
 
     private int quantity;
 
-    private double price;
+    private BigDecimal price;
 
-    public Product(String name, int quantity, double price) {
+    public Product(String name, int quantity, BigDecimal price) {
         this.name = name;
         this.quantity = quantity;
         this.price = price;
@@ -28,11 +30,11 @@ public class Product {
         this.quantity = quantity;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
