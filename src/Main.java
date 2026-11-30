@@ -1,18 +1,28 @@
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class Main {
 
     private static final Scanner scanner = new Scanner(System.in);
+    private static final InputReader input = new InputReader(scanner);
 
      public static void main(String[] args) {
-        System.out.println("Digite o valor inicial do caixa: ");
-        double caixa = scanner.nextDouble();
+         BigDecimal caixa;
+         do {
+             System.out.println("Digite o valor inicial do caixa (ex: 1.000,00): ");
+             caixa = input.lerValor();
+             if (caixa.compareTo(BigDecimal.ZERO) < 0){
+                 System.out.println("Digite um valor válido.");
+             }
+         } while (caixa.compareTo(BigDecimal.ZERO) < 0);
 
-        StockService service = new StockService(caixa);
 
-        service.cadastrar("RTX 5060", 2, 2700);
-        service.cadastrar("SSD 1TB", 2, 900);
-        service.cadastrar("MOUSE", 2, 100);
+        StockService service = new StockService(caixa, input);
+
+        //produtos de teste
+        service.cadastrar("MONITOR", 15, new BigDecimal("750.00"));
+        service.cadastrar("SSD", 17, new BigDecimal("500.00"));
+        service.cadastrar("MOUSE", 41, new BigDecimal("50.00"));
 
         int option;
         do {
@@ -28,52 +38,28 @@ public class Main {
             System.out.println("7. Calcular valor total do estoque");
             System.out.println("0. Sair do programa");
 
-            option = scanner.nextInt();
+            option = input.lerInteiro();
 
             switch (option){
                 case 1 -> {
-                    System.out.println("Digite o nome do produto: ");
-                    scanner.nextLine();
-                    String name = scanner.nextLine();
-                    if (name.isBlank()){
-                        System.out.println("Digite um nome válido.");
-                        break;
-                    }
+                    String name = input.lerTexto("Digite o nome do produto que deseja comprar: ");
                     service.comprar(name);
                 }
 
                 case 2 -> {
-                    System.out.println("Digite o nome do produto: ");
-                    scanner.nextLine();
-                    String name = scanner.nextLine();
-                    if (name.isBlank()){
-                        System.out.println("Digite um nome válido.");
-                        break;
-                    }
+                    String name = input.lerTexto("Digite o nome do produto que deseja vender: ");
                     service.vender(name);
                 }
 
                 case 3 -> {
-                    System.out.println("Digite o nome do produto que deseja buscar: ");
-                    scanner.nextLine();
-                    String busca = scanner.nextLine();
-                    if (busca.isBlank()){
-                        System.out.println("Digite um nome válido.");
-                        break;
-                    }
+                    String busca = input.lerTexto("Digite o nome do produto que deseja buscar: ");
                     service.consultar(busca);
                 }
 
                 case 4 -> service.listar();
 
                 case 5 -> {
-                    System.out.println("Digite o nome do produto que deseja excluir: ");
-                    scanner.nextLine();
-                    String busca = scanner.nextLine();
-                    if (busca.isBlank()){
-                        System.out.println("Digite um nome válido.");
-                        break;
-                    }
+                    String busca = input.lerTexto("Digite o nome do produto que deseja remover: ");
                     service.remover(busca);
                 }
 
@@ -81,7 +67,7 @@ public class Main {
                     int quantity;
                     do {
                         System.out.println("Digite a quantidade mínima do produto: ");
-                        quantity = scanner.nextInt();
+                        quantity = input.lerInteiro();
                         if (quantity <= 0){
                             System.out.println("Digite uma quantidade válida.");
                         }
@@ -91,7 +77,7 @@ public class Main {
                 }
 
                 case 7 -> {
-                    double valor = service.calcularValor();
+                    BigDecimal valor = service.calcularValor();
                     System.out.printf("O valor total do estoque é: R$%.2f \n", valor);
                 }
 
