@@ -12,7 +12,7 @@ A ideia principal é evoluir esse projeto junto com meus estudos, posteriormente
 - Consulta, listagem e remoção de produtos
 - Alerta de produtos com baixo estoque
 - Ordenação alfabética automática dos produtos
-- Validação de inputs e programação defensiva
+- Validação de inputs: texto no lugar de número não derruba o programa
 
 ## Como o sistema funciona
 
@@ -31,6 +31,11 @@ A ideia principal é evoluir esse projeto junto com meus estudos, posteriormente
 - Não é possível vender mais unidades do que o estoque disponível
 - O valor da venda é creditado no caixa
 
+### Valores monetários
+- Cálculos feitos com `BigDecimal`, sem erros de arredondamento do `double`
+- Totais arredondados para 2 casas decimais
+- Formatos aceitos: `1.000,50`, `1000,50` e `10.50`
+
 ### Caixa e Patrimônio
 - O caixa representa o dinheiro disponível
 - O patrimônio líquido é a soma do caixa com o valor total do estoque
@@ -40,6 +45,7 @@ A ideia principal é evoluir esse projeto junto com meus estudos, posteriormente
 
 - Java 25
 - Orientação a Objetos
+- `BigDecimal` para precisão de valores monetários
 - IntelliJ IDEA
 
 ## Como executar
@@ -53,6 +59,7 @@ A ideia principal é evoluir esse projeto junto com meus estudos, posteriormente
 
 - `Main.java` — menu e leitura de inputs do usuário
 - `StockService.java` — regras de negócio
+- `InputReader.java` - leitura e validação dos dados digitados pelo usuário
 - `Product.java` — modelo de produto
 
 ## Sobre
@@ -60,3 +67,10 @@ A ideia principal é evoluir esse projeto junto com meus estudos, posteriormente
 Este projeto foi desenvolvido como parte da minha jornada de aprendizado
 em Java back-end, inspirado na minha experiência profissional com
 logística e controle de estoque.
+
+## Próximos passos
+
+- [ ] Persistência com banco de dados (MySQL + JDBC)
+- [ ] Histórico de transações
+- [ ] Custo médio ponderado
+- [ ] API REST com Spring Boot

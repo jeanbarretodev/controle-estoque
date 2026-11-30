@@ -9,7 +9,7 @@ public class Main {
      public static void main(String[] args) {
          BigDecimal caixa;
          do {
-             System.out.println("Digite o valor inicial do caixa: ");
+             System.out.println("Digite o valor inicial do caixa (ex: 1.000,00): ");
              caixa = input.lerValor();
              if (caixa.compareTo(BigDecimal.ZERO) < 0){
                  System.out.println("Digite um valor válido.");
